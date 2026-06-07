@@ -1,0 +1,13 @@
+ * Serving Flask app 'webhook'
+ * Debug mode: off
+INFO:werkzeug:[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:8088
+ * Running on http://192.168.122.43:8088
+INFO:werkzeug:[33mPress CTRL+C to quit[0m
+INFO:root:SEPAY_PAYLOAD: {"gateway": "MBBank", "transactionDate": "2026-05-12 18:51:00", "accountNumber": "006662688888", "subAccount": null, "code": null, "content": "tonypham2711 chuyen khoan DH18 FT26132820674505 kC1Z59VJ/098462", "transferType": "in", "description": "BankAPINotify tonypham2711 chuyen khoan DH18 FT26132820674505 kC1Z59VJ/098462", "transferAmount": 20000, "referenceCode": "FT26132121638861", "accumulated": 0, "id": 57538612}
+INFO:werkzeug:127.0.0.1 - - [12/May/2026 18:52:05] "POST /bank-webhook/huong_secret_123 HTTP/1.1" 200 -
+INFO:root:SEPAY_PAYLOAD: {"gateway": "MBBank", "transactionDate": "2026-05-12 20:53:00", "accountNumber": "006662688888", "subAccount": null, "code": null, "content": "Pham Van Vuong chuyen tien tu Timo   Ma giao dich  Trace104649 Trace 104649", "transferType": "in", "description": "BankAPINotify Pham Van Vuong chuyen tien tu Timo   Ma giao dich  Trace104649 Trace 104649", "transferAmount": 200000, "referenceCode": "FT26132312319726", "accumulated": 0, "id": 57568737}
+WARNING:root:No match for content: Pham Van Vuong chuyen tien tu Timo   Ma giao dich  Trace104649 Trace 104649
+INFO:werkzeug:127.0.0.1 - - [12/May/2026 20:53:56] "POST /bank-webhook/huong_secret_123 HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [14/May/2026 03:02:48] "[33mHEAD / HTTP/1.1[0m" 404 -

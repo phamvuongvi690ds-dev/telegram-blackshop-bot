@@ -1,0 +1,182 @@
+import sqlite3
+import time
+
+DB_NAME = "shop.db"
+
+def conn():
+    return sqlite3.connect(DB_NAME)
+
+def init_db():
+    db = conn(); c = db.cursor()
+    c.execute('''CREATE TABLE IF NOT EXISTS products
+                 (id INTEGER PRIMARY KEY AUTOINCREMENT,
+                  name TEXT NOT NULL,
+                  price REAL DEFAULT 0,
+                  price_usdt REAL DEFAULT 0,
+                  price_vnd INTEGER DEFAULT 0,
+                  type TEXT NOT NULL,
+                  description TEXT DEFAULT '')''')
+    c.execute('''CREATE TABLE IF NOT EXISTS stock
+                 (id INTEGER PRIMARY KEY AUTOINCREMENT,
+                  product_id INTEGER NOT NULL,
+                  data TEXT NOT NULL,
+                  sold INTEGER DEFAULT 0,
+                  order_id INTEGER)''')
+    c.execute('''CREATE TABLE IF NOT EXISTS carts
+                 (user_id INTEGER,
+                  product_id INTEGER,
+                  qty INTEGER DEFAULT 1,
+                  PRIMARY KEY(user_id, product_id))''')
+    c.execute('''CREATE TABLE IF NOT EXISTS orders
+                 (id INTEGER PRIMARY KEY AUTOINCREMENT,
+                  user_id INTEGER,
+                  amount REAL,
+                  amount_vnd INTEGER DEFAULT 0,
+                  pay_method TEXT DEFAULT 'USDT',
+                  status TEXT DEFAULT 'pending',
+                  created_at INTEGER,
+                  tx_hash TEXT,
+                  admin_notified INTEGER DEFAULT 0)''')
+    c.execute('''CREATE TABLE IF NOT EXISTS order_items
+                 (order_id INTEGER,
+                  product_id INTEGER,
+                  qty INTEGER,
+                  price REAL,
+                  price_usdt REAL DEFAULT 0,
+                  price_vnd INTEGER DEFAULT 0)''')
+    # migrations
+    for sql in [
+        "ALTER TABLE products ADD COLUMN price_usdt REAL DEFAULT 0",
+        "ALTER TABLE products ADD COLUMN price_vnd INTEGER DEFAULT 0",
+        "ALTER TABLE orders ADD COLUMN amount_vnd INTEGER DEFAULT 0",
+        "ALTER TABLE orders ADD COLUMN pay_method TEXT DEFAULT 'USDT'",
+        "ALTER TABLE orders ADD COLUMN admin_notified INTEGER DEFAULT 0",
+        "ALTER TABLE order_items ADD COLUMN price_usdt REAL DEFAULT 0",
+        "ALTER TABLE order_items ADD COLUMN price_vnd INTEGER DEFAULT 0",
+    ]:
+        try: c.execute(sql)
+        except Exception: pass
+    # copy old price into new prices if needed
+    try: c.execute("UPDATE products SET price_usdt=price WHERE price_usdt=0 AND price>0")
+    except Exception: pass
+    db.commit(); db.close()
+
+def add_product(name, price_usdt, price_vnd, ptype='key', description=''):
+    db = conn(); c = db.cursor()
+    c.execute("INSERT INTO products(name,price,price_usdt,price_vnd,type,description) VALUES(?,?,?,?,?,?)", (name, price_usdt, price_usdt, int(price_vnd), ptype, description))
+    db.commit(); pid = c.lastrowid; db.close(); return pid
+
+def list_products():
+    db = conn(); c = db.cursor()
+    c.execute("SELECT id,name,price_usdt,price_vnd,type,description FROM products ORDER BY id DESC")
+    rows = c.fetchall(); db.close(); return rows
+
+def get_product(pid):
+    db = conn(); c = db.cursor()
+    c.execute("SELECT id,name,price_usdt,price_vnd,type,description FROM products WHERE id=?", (pid,))
+    row = c.fetchone(); db.close(); return row
+
+def update_product(pid, name=None, price_usdt=None, price_vnd=None, ptype=None, description=None):
+    p = get_product(pid)
+    if not p: return False
+    name = name if name is not None else p[1]
+    price_usdt = price_usdt if price_usdt is not None else p[2]
+    price_vnd = price_vnd if price_vnd is not None else p[3]
+    ptype = ptype if ptype is not None else p[4]
+    description = description if description is not None else p[5]
+    db = conn(); c = db.cursor()
+    c.execute("UPDATE products SET name=?,price=?,price_usdt=?,price_vnd=?,type=?,description=? WHERE id=?", (name, price_usdt, price_usdt, int(price_vnd), ptype, description, pid))
+    db.commit(); db.close(); return True
+
+def delete_product(pid):
+    db = conn(); c = db.cursor()
+    c.execute("DELETE FROM products WHERE id=?", (pid,))
+    c.execute("DELETE FROM stock WHERE product_id=? AND sold=0", (pid,))
+    c.execute("DELETE FROM carts WHERE product_id=?", (pid,))
+    db.commit(); db.close()
+
+def add_stock(pid, data):
+    db = conn(); c = db.cursor(); c.execute("INSERT INTO stock(product_id,data) VALUES(?,?)", (pid, data))
+    db.commit(); sid = c.lastrowid; db.close(); return sid
+
+def stock_count(pid):
+    db = conn(); c = db.cursor(); c.execute("SELECT COUNT(*) FROM stock WHERE product_id=? AND sold=0", (pid,))
+    n = c.fetchone()[0]; db.close(); return n
+
+def add_to_cart(user_id, pid, qty=1):
+    db = conn(); c = db.cursor()
+    c.execute("INSERT INTO carts(user_id,product_id,qty) VALUES(?,?,?) ON CONFLICT(user_id,product_id) DO UPDATE SET qty=qty+excluded.qty", (user_id, pid, qty))
+    db.commit(); db.close()
+
+def clear_cart(user_id):
+    db = conn(); c = db.cursor(); c.execute("DELETE FROM carts WHERE user_id=?", (user_id,)); db.commit(); db.close()
+
+def get_cart(user_id):
+    db = conn(); c = db.cursor()
+    c.execute('''SELECT p.id,p.name,p.price_usdt,p.price_vnd,p.type,c.qty FROM carts c JOIN products p ON p.id=c.product_id WHERE c.user_id=?''', (user_id,))
+    rows = c.fetchall(); db.close(); return rows
+
+def create_order_from_cart(user_id):
+    items = get_cart(user_id)
+    if not items: return None, 0
+    total = sum(float(i[2]) * int(i[5]) for i in items)
+    db = conn(); c = db.cursor()
+    c.execute("INSERT INTO orders(user_id,amount,pay_method,created_at) VALUES(?,?,?,?)", (user_id, total, 'USDT', int(time.time())))
+    oid = c.lastrowid
+    unique_amount = round(total + (oid / 100000), 6)
+    c.execute("UPDATE orders SET amount=? WHERE id=?", (unique_amount, oid))
+    for pid, name, price_usdt, price_vnd, ptype, qty in items:
+        c.execute("INSERT INTO order_items(order_id,product_id,qty,price,price_usdt,price_vnd) VALUES(?,?,?,?,?,?)", (oid, pid, qty, price_usdt, price_usdt, price_vnd))
+    c.execute("DELETE FROM carts WHERE user_id=?", (user_id,))
+    db.commit(); db.close(); return oid, unique_amount
+
+def create_order_from_cart_vietqr(user_id):
+    items = get_cart(user_id)
+    if not items: return None, 0
+    total_vnd = int(sum(int(i[3]) * int(i[5]) for i in items))
+    db = conn(); c = db.cursor()
+    c.execute("INSERT INTO orders(user_id,amount,amount_vnd,pay_method,created_at) VALUES(?,?,?,?,?)", (user_id, 0, total_vnd, 'VIETQR', int(time.time())))
+    oid = c.lastrowid
+    for pid, name, price_usdt, price_vnd, ptype, qty in items:
+        c.execute("INSERT INTO order_items(order_id,product_id,qty,price,price_usdt,price_vnd) VALUES(?,?,?,?,?,?)", (oid, pid, qty, price_vnd, price_usdt, price_vnd))
+    c.execute("DELETE FROM carts WHERE user_id=?", (user_id,))
+    db.commit(); db.close(); return oid, total_vnd
+
+def get_pending_orders():
+    db = conn(); c = db.cursor(); c.execute("SELECT id,user_id,amount,status,created_at,tx_hash FROM orders WHERE status='pending' AND pay_method='USDT'")
+    rows = c.fetchall(); db.close(); return rows
+
+def get_order_by_code(code):
+    try: oid = int(str(code).upper().replace('DH','').strip())
+    except: return None
+    db = conn(); c = db.cursor(); c.execute("SELECT id,user_id,amount,amount_vnd,pay_method,status,created_at,tx_hash FROM orders WHERE id=?", (oid,))
+    row = c.fetchone(); db.close(); return row
+
+def get_order_items(order_id):
+    db = conn(); c = db.cursor()
+    c.execute('''SELECT oi.product_id,p.name,p.type,oi.qty,oi.price FROM order_items oi JOIN products p ON p.id=oi.product_id WHERE oi.order_id=?''', (order_id,))
+    rows = c.fetchall(); db.close(); return rows
+
+def update_order_paid(order_id, tx_hash):
+    db = conn(); c = db.cursor(); c.execute("UPDATE orders SET status='paid',tx_hash=? WHERE id=?", (tx_hash, order_id)); db.commit(); db.close()
+
+def reserve_and_deliver(order_id):
+    items = get_order_items(order_id)
+    deliveries = []
+    db = conn(); c = db.cursor()
+    for pid, name, ptype, qty, price in items:
+        c.execute("SELECT id,data FROM stock WHERE product_id=? AND sold=0 LIMIT ?", (pid, qty))
+        stocks = c.fetchall()
+        for sid, data in stocks:
+            c.execute("UPDATE stock SET sold=1,order_id=? WHERE id=?", (order_id, sid))
+            deliveries.append((name, ptype, data))
+    db.commit(); db.close(); return deliveries
+
+def get_stale_vietqr_orders(seconds=120):
+    cutoff = int(time.time()) - seconds
+    db = conn(); c = db.cursor()
+    c.execute("SELECT id,user_id,amount_vnd,created_at FROM orders WHERE status='pending' AND pay_method='VIETQR' AND admin_notified=0 AND created_at<=?", (cutoff,))
+    rows = c.fetchall(); db.close(); return rows
+
+def mark_admin_notified(order_id):
+    db = conn(); c = db.cursor(); c.execute("UPDATE orders SET admin_notified=1 WHERE id=?", (order_id,)); db.commit(); db.close()

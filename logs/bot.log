@@ -1,0 +1,263 @@
+INFO:aiogram.dispatcher:Start polling
+INFO:aiogram.dispatcher:Run polling for bot @blackmmoshop_bot id=8756788389 - 'Blackshop MMO👑'
+INFO:aiogram.event:Update id=16918069 is handled. Duration 565 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918070 is handled. Duration 310 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918071 is handled. Duration 327 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918072 is handled. Duration 611 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918073 is handled. Duration 331 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918074 is handled. Duration 294 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918075 is handled. Duration 308 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918076 is handled. Duration 350 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918077 is handled. Duration 302 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918078 is not handled. Duration 14989 ms by bot id=8756788389
+ERROR:aiogram.event:Cause exception while process update id=16918078 by bot id=8756788389
+TelegramBadRequest: Telegram server says - Bad Request: failed to get HTTP URL content
+Traceback (most recent call last):
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/dispatcher.py", line 320, in _process_update
+    response = await self.feed_update(bot, update, **kwargs)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/dispatcher.py", line 164, in feed_update
+    response = await self.update.wrap_outer_middleware(
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/middlewares/error.py", line 27, in __call__
+    return await handler(event, data)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/middlewares/user_context.py", line 58, in __call__
+    return await handler(event, data)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/fsm/middleware.py", line 43, in __call__
+    return await handler(event, data)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/event/telegram.py", line 126, in trigger
+    return await wrapped_inner(event, kwargs)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/event/handler.py", line 71, in call
+    return await wrapped()
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/dispatcher.py", line 283, in _listen_update
+    return await self.propagate_event(update_type=update_type, event=event, **kwargs)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/router.py", line 165, in propagate_event
+    return await observer.wrap_outer_middleware(_wrapped, event=event, data=kwargs)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/router.py", line 157, in _wrapped
+    return await self._propagate_event(
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/router.py", line 185, in _propagate_event
+    response = await observer.trigger(event, **kwargs)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/event/telegram.py", line 126, in trigger
+    return await wrapped_inner(event, kwargs)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/event/handler.py", line 71, in call
+    return await wrapped()
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/bot.py", line 188, in checkout_vietqr
+    await call.message.answer_photo(qr_url, caption=cap, parse_mode="Markdown")
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/methods/base.py", line 82, in emit
+    return await bot(self)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/client/bot.py", line 504, in __call__
+    return await self.session(self, method, timeout=request_timeout)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/client/session/base.py", line 259, in __call__
+    return cast(TelegramType, await middleware(bot, method))
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/client/session/aiohttp.py", line 177, in make_request
+    response = self.check_response(
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/client/session/base.py", line 121, in check_response
+    raise TelegramBadRequest(method=method, message=description)
+aiogram.exceptions.TelegramBadRequest: Telegram server says - Bad Request: failed to get HTTP URL content
+INFO:aiogram.event:Update id=16918079 is not handled. Duration 15375 ms by bot id=8756788389
+ERROR:aiogram.event:Cause exception while process update id=16918079 by bot id=8756788389
+TelegramBadRequest: Telegram server says - Bad Request: failed to get HTTP URL content
+Traceback (most recent call last):
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/dispatcher.py", line 320, in _process_update
+    response = await self.feed_update(bot, update, **kwargs)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/dispatcher.py", line 164, in feed_update
+    response = await self.update.wrap_outer_middleware(
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/middlewares/error.py", line 27, in __call__
+    return await handler(event, data)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/middlewares/user_context.py", line 58, in __call__
+    return await handler(event, data)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/fsm/middleware.py", line 43, in __call__
+    return await handler(event, data)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/event/telegram.py", line 126, in trigger
+    return await wrapped_inner(event, kwargs)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/event/handler.py", line 71, in call
+    return await wrapped()
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/dispatcher.py", line 283, in _listen_update
+    return await self.propagate_event(update_type=update_type, event=event, **kwargs)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/router.py", line 165, in propagate_event
+    return await observer.wrap_outer_middleware(_wrapped, event=event, data=kwargs)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/router.py", line 157, in _wrapped
+    return await self._propagate_event(
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/router.py", line 185, in _propagate_event
+    response = await observer.trigger(event, **kwargs)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/event/telegram.py", line 126, in trigger
+    return await wrapped_inner(event, kwargs)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/dispatcher/event/handler.py", line 71, in call
+    return await wrapped()
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/bot.py", line 188, in checkout_vietqr
+    await call.message.answer_photo(qr_url, caption=cap, parse_mode="Markdown")
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/methods/base.py", line 82, in emit
+    return await bot(self)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/client/bot.py", line 504, in __call__
+    return await self.session(self, method, timeout=request_timeout)
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/client/session/base.py", line 259, in __call__
+    return cast(TelegramType, await middleware(bot, method))
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/client/session/aiohttp.py", line 177, in make_request
+    response = self.check_response(
+  File "/home/administrator/.openclaw/workspace/usdt-shop-bot/.venv/lib/python3.10/site-packages/aiogram/client/session/base.py", line 121, in check_response
+    raise TelegramBadRequest(method=method, message=description)
+aiogram.exceptions.TelegramBadRequest: Telegram server says - Bad Request: failed to get HTTP URL content
+INFO:aiogram.event:Update id=16918080 is handled. Duration 6288 ms by bot id=8756788389
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ServerDisconnectedError: Server disconnected
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ServerDisconnectedError: Server disconnected
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+INFO:aiogram.event:Update id=16918081 is handled. Duration 1198 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918082 is handled. Duration 335 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918083 is handled. Duration 300 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918084 is handled. Duration 303 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918085 is handled. Duration 313 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918086 is handled. Duration 300 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918087 is handled. Duration 302 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918088 is handled. Duration 306 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918089 is not handled. Duration 16 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918090 is handled. Duration 336 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918091 is handled. Duration 948 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918092 is handled. Duration 302 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918093 is handled. Duration 637 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918094 is handled. Duration 319 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918095 is handled. Duration 305 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918096 is handled. Duration 302 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918097 is handled. Duration 295 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918098 is handled. Duration 414 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918099 is not handled. Duration 10 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918100 is handled. Duration 608 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918101 is handled. Duration 307 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918102 is not handled. Duration 9 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918103 is handled. Duration 315 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918104 is handled. Duration 315 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918105 is handled. Duration 355 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918106 is handled. Duration 646 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918107 is handled. Duration 327 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918108 is handled. Duration 320 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918109 is not handled. Duration 10 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918110 is handled. Duration 299 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918111 is handled. Duration 298 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918112 is handled. Duration 315 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918113 is handled. Duration 617 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918114 is handled. Duration 618 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918115 is handled. Duration 326 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918116 is handled. Duration 306 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918117 is handled. Duration 365 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918118 is handled. Duration 303 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918119 is handled. Duration 1334 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918120 is handled. Duration 323 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918121 is handled. Duration 330 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918122 is handled. Duration 608 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918123 is handled. Duration 322 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918124 is not handled. Duration 7 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918125 is not handled. Duration 9 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918126 is handled. Duration 343 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918127 is handled. Duration 2517 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918128 is handled. Duration 304 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918129 is handled. Duration 315 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918130 is handled. Duration 303 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918131 is handled. Duration 1155 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918132 is handled. Duration 624 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918133 is handled. Duration 561 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918134 is handled. Duration 305 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918135 is not handled. Duration 9 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918136 is handled. Duration 594 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918137 is handled. Duration 579 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918138 is handled. Duration 2262 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918139 is handled. Duration 549 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918140 is handled. Duration 298 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918141 is handled. Duration 311 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918142 is not handled. Duration 12 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918143 is handled. Duration 317 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918144 is handled. Duration 310 ms by bot id=8756788389
+INFO:aiogram.event:Update id=16918145 is handled. Duration 584 ms by bot id=8756788389
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ServerDisconnectedError: Server disconnected
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ServerDisconnectedError: Server disconnected
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ServerDisconnectedError: Server disconnected
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [None]
+WARNING:aiogram.dispatcher:Sleep for 1.308818 seconds and try again... (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [None]
+WARNING:aiogram.dispatcher:Sleep for 1.559171 seconds and try again... (tryings = 2, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [None]
+WARNING:aiogram.dispatcher:Sleep for 1.895792 seconds and try again... (tryings = 3, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 4, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.300678 seconds and try again... (tryings = 1, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 2, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramServerError: Telegram server says - Bad Gateway
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramServerError: Telegram server says - Bad Gateway
+WARNING:aiogram.dispatcher:Sleep for 1.350984 seconds and try again... (tryings = 1, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 2, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - Request timeout error
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - Request timeout error
+WARNING:aiogram.dispatcher:Sleep for 1.482879 seconds and try again... (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - Request timeout error
+WARNING:aiogram.dispatcher:Sleep for 2.021507 seconds and try again... (tryings = 2, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 3, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - Request timeout error
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramConflictError: Telegram server says - Conflict: terminated by other getUpdates request; make sure that only one bot instance is running
+WARNING:aiogram.dispatcher:Sleep for 1.262313 seconds and try again... (tryings = 1, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 2, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - Request timeout error
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - Request timeout error
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramConflictError: Telegram server says - Conflict: terminated by other getUpdates request; make sure that only one bot instance is running
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - Request timeout error
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)
+ERROR:aiogram.dispatcher:Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientOSError: [Errno 104] Connection reset by peer
+WARNING:aiogram.dispatcher:Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 8756788389)
+INFO:aiogram.dispatcher:Connection established (tryings = 1, bot id = 8756788389)

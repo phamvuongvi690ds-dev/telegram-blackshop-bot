@@ -1,0 +1,42 @@
+LANGS = {
+    'vi': {
+        'welcome': "👋 **Chào mừng bạn đến với {shop}!**\n\n👤 ID: `{uid}`\n💰 Số dư: `{bal:,} VND`\n\n🔥 Vui lòng chọn chức năng bên dưới:",
+        'products_btn': "🛍 Sản phẩm",
+        'cart_btn': "🛒 Giỏ hàng",
+        'deposit_btn': "💳 Nạp tiền",
+        'account_btn': "👤 Tài khoản",
+        'history_btn': "📋 Lịch sử",
+        'support_btn': "📞 Hỗ trợ",
+        'lang_btn': "🌐 Đổi ngôn ngữ",
+        'home_btn': "🏠 Trang chủ",
+        'back_btn': "⬅️ Quay lại",
+        'buy_btn': "🛒 Mua ngay",
+        'checkout_title': "💳 **Thanh toán: {name}**\n\nVui lòng chọn phương thức thanh toán:",
+        'bal_btn': "💰 Dùng số dư",
+        'deposit_title': "💳 **Nạp tiền vào tài khoản**\n\nChọn phương thức nạp tiền:",
+        'usdt_btn': "🪙 USDT (ERC20)",
+        'vietqr_btn': "🏦 VietQR",
+        'low_bal': "❌ Số dư không đủ!",
+        'stock_out': "❌ Hết hàng!"
+    },
+    'en': {
+        'welcome': "👋 **Welcome to {shop}!**\n\n👤 ID: `{uid}`\n💰 Balance: `{bal:,} VND`\n\n🔥 Please select a feature below:",
+        'products_btn': "🛍 Products",
+        'cart_btn': "🛒 Cart",
+        'deposit_btn': "💳 Deposit",
+        'account_btn': "👤 Account",
+        'history_btn': "📋 History",
+        'support_btn': "📞 Support",
+        'lang_btn': "🌐 Language",
+        'home_btn': "🏠 Home",
+        'back_btn': "⬅️ Back",
+        'buy_btn': "🛒 Buy now",
+        'checkout_title': "💳 **Checkout: {name}**\n\nPlease select payment method:",
+        'bal_btn': "💰 Use balance",
+        'deposit_title': "💳 **Deposit money**\n\nSelect deposit method:",
+        'usdt_btn': "🪙 USDT (ERC20)",
+        'vietqr_btn': "🏦 VietQR",
+        'low_bal': "❌ Insufficient balance!",
+        'stock_out': "❌ Out of stock!"
+    }
+}

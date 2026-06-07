@@ -1,0 +1,342 @@
+import asyncio
+import logging
+import json
+from aiogram import Bot, Dispatcher, types, F
+from aiogram.filters import Command, StateFilter
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import State, StatesGroup
+from aiogram.utils.keyboard import InlineKeyboardBuilder
+from config import BOT_TOKEN, MY_WALLET, ADMIN_ID, SHOP_NAME
+import database as db
+from blockchain import check_payment
+
+logging.basicConfig(level=logging.INFO)
+bot = Bot(token=BOT_TOKEN)
+dp = Dispatcher()
+
+class AdminStates(StatesGroup):
+    add_name = State(); add_price_usdt = State(); add_price_vnd = State(); add_type = State(); add_stock = State()
+
+def admin_kb():
+    kb = InlineKeyboardBuilder()
+    kb.button(text="➕ Thêm sản phẩm", callback_data="admin_add")
+    kb.button(text="📦 Danh sách sản phẩm", callback_data="admin_products")
+    kb.button(text="➕ Nạp kho/key", callback_data="admin_stock_help")
+    kb.button(text="🛒 Xem menu khách", callback_data="admin_view_shop")
+    kb.button(text="📊 Trạng thái bot", callback_data="admin_status")
+    kb.adjust(1); return kb.as_markup()
+
+ADMIN_TEXT = """🛠 **BLACK MMO SHOP - ADMIN MENU**
+
+Bạn có thể quản trị bot bằng các nút dưới đây:
+
+➕ Thêm sản phẩm mới
+📦 Xem sản phẩm/kho
+➕ Nạp key hoặc tài khoản
+🛒 Xem giao diện khách hàng
+📊 Kiểm tra trạng thái bot
+"""
+
+@dp.message(Command("admin"), F.from_user.id == ADMIN_ID)
+async def admin_panel(message: types.Message):
+    await message.answer(ADMIN_TEXT, reply_markup=admin_kb(), parse_mode="Markdown")
+
+@dp.message(Command("menu"), F.from_user.id == ADMIN_ID)
+async def admin_menu(message: types.Message):
+    await message.answer(ADMIN_TEXT, reply_markup=admin_kb(), parse_mode="Markdown")
+
+@dp.message(F.text == "/", F.from_user.id == ADMIN_ID)
+async def slash_admin_menu(message: types.Message):
+    await message.answer(ADMIN_TEXT, reply_markup=admin_kb(), parse_mode="Markdown")
+
+@dp.callback_query(F.data == "admin_products", F.from_user.id == ADMIN_ID)
+async def admin_products(call: types.CallbackQuery):
+    prods = db.list_products()
+    if not prods:
+        await call.message.answer("📦 Chưa có sản phẩm nào."); return await call.answer()
+    txt = "📦 **DANH SÁCH SẢN PHẨM**\n\n"
+    for p in prods:
+        txt += f"ID `{p[0]}` — {p[1]}\n💎 {p[2]} USDT | 💵 {int(p[3]):,} VND | Kho: {db.stock_count(p[0])}\n\n"
+    await call.message.answer(txt, parse_mode="Markdown")
+    await call.answer()
+
+@dp.callback_query(F.data == "admin_stock_help", F.from_user.id == ADMIN_ID)
+async def admin_stock_help(call: types.CallbackQuery):
+    await call.message.answer("➕ **NẠP KHO / KEY / ACCOUNT**\n\nDùng lệnh:\n`/add_stock ID nội_dung_giao_khách`\n\nVí dụ key:\n`/add_stock 1 KEY-ABC-123`\n\nVí dụ account:\n`/add_stock 2 user@gmail.com|pass123`", parse_mode="Markdown")
+    await call.answer()
+
+@dp.callback_query(F.data == "admin_view_shop", F.from_user.id == ADMIN_ID)
+async def admin_view_shop(call: types.CallbackQuery):
+    await call.message.answer(welcome_text(), reply_markup=start_kb(), parse_mode="Markdown")
+    await call.answer()
+
+@dp.callback_query(F.data == "admin_status", F.from_user.id == ADMIN_ID)
+async def admin_status(call: types.CallbackQuery):
+    await call.message.answer("✅ Bot đang chạy\n🏦 VietQR webhook: port 8088\n🪙 USDT RPC: Alchemy configured")
+    await call.answer()
+
+@dp.callback_query(F.data == "admin_add", F.from_user.id == ADMIN_ID)
+async def admin_add_start(call: types.CallbackQuery, state: FSMContext):
+    await state.set_state(AdminStates.add_name)
+    await call.message.answer("Tên sản phẩm mới:")
+    await call.answer()
+
+@dp.message(AdminStates.add_name)
+async def admin_add_name(message: types.Message, state: FSMContext):
+    await state.update_data(name=message.text)
+    await state.set_state(AdminStates.add_price_usdt)
+    await message.answer("Giá USDT (ví dụ: 10.5):")
+
+@dp.message(AdminStates.add_price_usdt)
+async def admin_add_price_usdt(message: types.Message, state: FSMContext):
+    try:
+        price_usdt = float(message.text)
+        await state.update_data(price_usdt=price_usdt)
+        await state.set_state(AdminStates.add_price_vnd)
+        await message.answer("Giá VND (ví dụ: 250000):")
+    except: await message.answer("Lỗi: Nhập số USDT!")
+
+@dp.message(AdminStates.add_price_vnd)
+async def admin_add_price_vnd(message: types.Message, state: FSMContext):
+    try:
+        price_vnd = int(float(message.text))
+        await state.update_data(price_vnd=price_vnd)
+        kb = InlineKeyboardBuilder()
+        kb.button(text="Key", callback_data="type_key")
+        kb.button(text="Account", callback_data="type_account")
+        await state.set_state(AdminStates.add_type)
+        await message.answer("Loại sản phẩm:", reply_markup=kb.as_markup())
+    except: await message.answer("Lỗi: Nhập số VND!")
+
+@dp.callback_query(AdminStates.add_type)
+async def admin_add_type(call: types.CallbackQuery, state: FSMContext):
+    ptype = call.data.split("_")[1]
+    data = await state.get_data()
+    pid = db.add_product(data['name'], data['price_usdt'], data['price_vnd'], ptype)
+    await state.clear()
+    await call.message.answer(f"✅ Đã thêm: {data['name']} (ID: {pid})\nBạn dùng `/add_stock {pid} key_hoac_acc` để nạp kho.")
+    await call.answer()
+
+@dp.message(Command("add_stock"), F.from_user.id == ADMIN_ID)
+async def admin_nạp_kho(message: types.Message):
+    try:
+        _, pid, data = message.text.split(maxsplit=2)
+        db.add_stock(int(pid), data)
+        await message.answer(f"✅ Đã nạp 1 sản phẩm vào ID {pid}")
+    except: await message.answer("Sai cú pháp: `/add_stock {id} {nội dung}`")
+
+@dp.message(Command("paid"), F.from_user.id == ADMIN_ID)
+async def admin_manual_paid(message: types.Message):
+    try:
+        _, code = message.text.split(maxsplit=1)
+        code = code.upper().replace('DH','').replace('#','').strip()
+        order = db.get_order_by_code(f'DH{code}')
+        if not order:
+            return await message.answer("Không tìm thấy đơn.")
+        oid, user_id, _, amount_vnd, pay_method, status, *_ = order
+        db.update_order_paid(oid, 'manual-admin')
+        items = db.reserve_and_deliver(oid)
+        msg = f"🎉 **THANH TOÁN THÀNH CÔNG ĐƠN #{oid}!**\n\n🎁 Sản phẩm của bạn:\n\n"
+        if not items:
+            msg += "⚠️ Kho hàng hết. Admin sẽ giao thủ công."
+        else:
+            for name, ptype, data in items:
+                msg += f"✅ {name}: `{data}`\n"
+        await bot.send_message(user_id, msg, parse_mode="Markdown")
+        await message.answer(f"✅ Đã giao hàng thủ công cho đơn DH{oid}")
+    except Exception as e:
+        await message.answer(f"Sai cú pháp: `/paid DH6`\nLỗi: {e}")
+
+# --- USER PART ---
+def start_kb():
+    kb = InlineKeyboardBuilder()
+    kb.button(text="🛍️ Xem sản phẩm", callback_data="user_shop")
+    kb.button(text="🛒 Giỏ hàng", callback_data="user_cart")
+    kb.adjust(1); return kb.as_markup()
+
+def welcome_text():
+    return f"✨ **{SHOP_NAME}** ✨\n\n😎 Chào bạn! Shop đang online 24/7.\n🎁 Chọn sản phẩm, thanh toán tự động, nhận hàng ngay.\n\n👇 Bạn muốn làm gì?"
+
+@dp.message(Command("start"))
+async def user_start(message: types.Message):
+    await message.answer(welcome_text(), reply_markup=start_kb(), parse_mode="Markdown")
+
+@dp.callback_query(F.data == "user_start_back")
+async def user_start_back(call: types.CallbackQuery):
+    await call.message.edit_text(welcome_text(), reply_markup=start_kb(), parse_mode="Markdown")
+    await call.answer()
+
+@dp.callback_query(F.data == "user_shop")
+async def user_shop(call: types.CallbackQuery):
+    prods = db.list_products()
+    kb = InlineKeyboardBuilder()
+    for p in prods:
+        stock = db.stock_count(p[0])
+        kb.button(text=f"{p[1]} - {p[2]} USDT / {int(p[3]):,} VND (Kho: {stock})", callback_data=f"info_{p[0]}")
+    kb.button(text="⬅️ Quay lại", callback_data="user_start_back")
+    kb.adjust(1)
+    await call.message.edit_text(f"🛍️ **{SHOP_NAME} - DANH SÁCH SẢN PHẨM**\n\n🔥 Chọn món bạn muốn mua:", reply_markup=kb.as_markup(), parse_mode="Markdown")
+
+@dp.callback_query(F.data.startswith("info_"))
+async def user_info(call: types.CallbackQuery):
+    pid = int(call.data.split("_")[1])
+    p = db.get_product(pid); stock = db.stock_count(pid)
+    kb = InlineKeyboardBuilder()
+    if stock > 0: kb.button(text="➕ Thêm vào giỏ", callback_data=f"cart_add_{pid}")
+    kb.button(text="💳 Mua Ngay", callback_data=f"buy_now_{pid}")
+    kb.button(text="⬅️ Quay lại", callback_data="user_shop")
+    kb.adjust(1)
+    await call.message.edit_text(f"🎁 **{p[1]}**\n\n💎 Giá USDT: `{p[2]}`\n💵 Giá VND: `{int(p[3]):,} VND`\n📦 Kho còn: `{stock}`\n\n📝 {p[5] or 'Sản phẩm số, giao tự động sau thanh toán.'}", reply_markup=kb.as_markup(), parse_mode="Markdown")
+
+@dp.callback_query(F.data.startswith("cart_add_"))
+async def cart_add(call: types.CallbackQuery):
+    pid = int(call.data.split("_")[2])
+    db.add_to_cart(call.from_user.id, pid)
+    await call.answer("✅ Đã thêm vào giỏ!")
+
+@dp.callback_query(F.data.startswith("buy_now_"))
+async def buy_now(call: types.CallbackQuery):
+    pid = int(call.data.split("_")[2])
+    db.clear_cart(call.from_user.id)
+    db.add_to_cart(call.from_user.id, pid)
+    await user_checkout(call)
+
+@dp.callback_query(F.data == "user_cart")
+async def user_cart(call: types.CallbackQuery):
+    items = db.get_cart(call.from_user.id)
+    if not items: 
+        await call.answer("Giỏ hàng trống!"); return
+    txt = f"🛒 **GIỎ HÀNG - {SHOP_NAME}**\n\n"
+    total = 0
+    total_usdt = 0
+    total_vnd = 0
+    for i in items:
+        txt += f"- {i[1]} x{i[5]}: {i[2]*i[5]} USDT / {int(i[3])*i[5]:,} VND\n"
+        total_usdt += i[2]*i[5]
+        total_vnd += int(i[3])*i[5]
+    txt += f"\n👉 Tổng USDT: {total_usdt}\n👉 Tổng VND: {total_vnd:,} VND"
+    kb = InlineKeyboardBuilder()
+    kb.button(text="🚀 Thanh Toán", callback_data="user_checkout")
+    kb.button(text="🗑 Xóa Giỏ", callback_data="user_cart_clear")
+    kb.button(text="⬅️ Quay lại", callback_data="user_start_back")
+    kb.adjust(1)
+    await call.message.edit_text(txt, reply_markup=kb.as_markup(), parse_mode="Markdown")
+
+@dp.callback_query(F.data == "user_cart_clear")
+async def user_cart_clear(call: types.CallbackQuery):
+    db.clear_cart(call.from_user.id)
+    await call.answer(" đã xóa giỏ hàng!")
+    await user_start_back(call)
+
+@dp.callback_query(F.data == "user_checkout")
+async def user_checkout(call: types.CallbackQuery):
+    items = db.get_cart(call.from_user.id)
+    if not items: return await call.answer("Giỏ hàng trống!")
+    kb = InlineKeyboardBuilder()
+    kb.button(text="🪙 USDT (ERC20)", callback_data="pay_usdt")
+    kb.button(text="🏦 VIETQR (Ngân Hàng VN)", callback_data="pay_vietqr")
+    kb.button(text="⬅️ Quay lại", callback_data="user_cart")
+    kb.adjust(1)
+    await call.message.edit_text("💳 **CHỌN PHƯƠNG THỨC THANH TOÁN**\n\nBạn muốn thanh toán bằng gì?", reply_markup=kb.as_markup(), parse_mode="Markdown")
+
+async def notify_admin_order(order_id, user_id, amount_text, method):
+    kb = InlineKeyboardBuilder()
+    kb.button(text="✅ Duyệt & giao hàng", callback_data=f"admin_approve_{order_id}")
+    kb.button(text="👀 Xem đơn", callback_data=f"admin_order_{order_id}")
+    kb.adjust(1)
+    await bot.send_message(
+        ADMIN_ID,
+        f"🛎 **CÓ ĐƠN HÀNG MỚI**\n\nMã đơn: `DH{order_id}`\nKhách: `{user_id}`\nThanh toán: `{method}`\nSố tiền: `{amount_text}`\n\nBạn có thể duyệt thủ công nếu đã thấy tiền về.",
+        reply_markup=kb.as_markup(),
+        parse_mode="Markdown"
+    )
+
+@dp.callback_query(F.data.startswith("admin_approve_"), F.from_user.id == ADMIN_ID)
+async def admin_approve_order(call: types.CallbackQuery):
+    oid = int(call.data.split("_")[2])
+    order = db.get_order_by_code(f"DH{oid}")
+    if not order:
+        await call.answer("Không thấy đơn", show_alert=True); return
+    order_id, user_id, _, amount_vnd, pay_method, status, *_ = order
+    if status == 'paid':
+        await call.answer("Đơn đã paid rồi", show_alert=True); return
+    db.update_order_paid(order_id, 'manual-admin-button')
+    items = db.reserve_and_deliver(order_id)
+    msg = f"🎉 **THANH TOÁN THÀNH CÔNG ĐƠN #{order_id}!**\n\n🎁 Sản phẩm của bạn:\n\n"
+    if not items:
+        msg += "⚠️ Kho hàng hết. Admin sẽ giao thủ công."
+    else:
+        for name, ptype, data in items:
+            msg += f"✅ {name}: `{data}`\n"
+    await bot.send_message(user_id, msg, parse_mode="Markdown")
+    await call.message.edit_text(f"✅ Đã duyệt và giao hàng cho DH{order_id}")
+    await call.answer("Đã giao hàng")
+
+@dp.callback_query(F.data.startswith("admin_order_"), F.from_user.id == ADMIN_ID)
+async def admin_view_order(call: types.CallbackQuery):
+    oid = int(call.data.split("_")[2])
+    order = db.get_order_by_code(f"DH{oid}")
+    if not order:
+        await call.answer("Không thấy đơn", show_alert=True); return
+    items = db.get_order_items(oid)
+    txt = f"👀 **CHI TIẾT ĐƠN DH{oid}**\n\nStatus: `{order[5]}`\nPay: `{order[4]}`\nVND: `{order[3]}`\nUSDT: `{order[2]}`\n\n"
+    for it in items:
+        txt += f"- {it[1]} x{it[3]}\n"
+    await call.message.answer(txt, parse_mode="Markdown")
+    await call.answer()
+
+@dp.callback_query(F.data == "pay_usdt")
+async def pay_usdt(call: types.CallbackQuery):
+    oid, amount = db.create_order_from_cart(call.from_user.id)
+    await notify_admin_order(oid, call.from_user.id, f"{amount} USDT", "USDT ERC20")
+    await call.message.answer(
+        f"✅ **ĐÃ TẠO ĐƠN #{oid}**\n\n🪙 Số tiền: `{amount}` USDT\n🌐 Mạng: `Ethereum ERC20`\n📥 Ví nhận:\n`{MY_WALLET}`\n\n⚠️ Bạn chuyển đúng số tiền trên để bot tự xác nhận và giao hàng.", parse_mode="Markdown")
+
+@dp.callback_query(F.data == "pay_vietqr")
+async def pay_vietqr(call: types.CallbackQuery):
+    from config import BANK_ID, BANK_ACCOUNT, BANK_NAME
+    oid, amount_vnd = db.create_order_from_cart_vietqr(call.from_user.id)
+    # Tạm thời VietQR gửi admin duyệt thủ công ngay vì webhook ngân hàng chưa public ổn định.
+    await notify_admin_order(oid, call.from_user.id, f"{amount_vnd:,} VND", "VietQR - duyệt thủ công")
+    db.mark_admin_notified(oid)
+    qr_url = f"https://img.vietqr.io/image/{BANK_ID}-{BANK_ACCOUNT}-compact2.png?amount={amount_vnd}&addInfo=DH{oid}&accountName={BANK_NAME}"
+    await call.message.answer_photo(
+        qr_url,
+        caption=f"✅ **ĐƠN HÀNG #{oid} - {SHOP_NAME}**\n\n💵 Số tiền: `{amount_vnd:,} VND`\n📝 Nội dung CK: `DH{oid}`\n\n📲 Bạn quét mã QR để thanh toán.\n🤖 Bot sẽ tự xác nhận và giao hàng sau 10-30s.",
+        parse_mode="Markdown"
+    )
+
+async def auto_check_task():
+    while True:
+        try:
+            # USDT auto-check
+            for order in db.get_pending_orders():
+                tx_hash = check_payment(order[2])
+                if tx_hash:
+                    db.update_order_paid(order[0], tx_hash)
+                    items = db.reserve_and_deliver(order[0])
+                    msg = f"🎉 **THANH TOÁN THÀNH CÔNG ĐƠN #{order[0]}!**\n\n🎁 Sản phẩm của bạn:\n\n"
+                    if not items:
+                        msg += "⚠️ Kho hàng hiện tại đã hết. Vui lòng liên hệ Admin để nhận hàng thủ công."
+                    else:
+                        for name, ptype, data in items:
+                            msg += f"✅ {name}: `{data}`\n"
+                    await bot.send_message(order[1], msg, parse_mode="Markdown")
+                    await bot.send_message(ADMIN_ID, f"💰 Đơn #{order[0]} đã thanh toán: {order[2]} USDT")
+
+            # VietQR hiện đã báo admin duyệt thủ công ngay khi tạo đơn.
+            # Giữ đoạn này làm dự phòng nếu có đơn cũ chưa được báo.
+            for oid, user_id, amount_vnd, created_at in db.get_stale_vietqr_orders(120):
+                await notify_admin_order(oid, user_id, f"{amount_vnd:,} VND", "VietQR - chờ quá 2 phút")
+                db.mark_admin_notified(oid)
+        except Exception as e:
+            logging.error(f"Auto check error: {e}")
+        await asyncio.sleep(30)
+
+async def main():
+    db.init_db()
+    asyncio.create_task(auto_check_task())
+    await dp.start_polling(bot)
+
+if __name__ == "__main__":
+    asyncio.run(main())
